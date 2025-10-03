@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アイボウより。</title>
+    <style>
+      /* --- 基本スタイル --- */
+      body {
+        margin: 0;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        background: radial-gradient(circle at top, rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.85)),
+          repeating-linear-gradient(0deg, #444, #444 2px, #555 2px, #555 4px);
+        color: #fff;
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 700px;
+        margin: 40px auto;
+        background: rgba(44, 44, 44, 0.95);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
+        position: relative;
+        z-index: 1;
+      }
+
+      /* --- サイドバー --- */
+      .sidebar {
+        position: fixed;
+        top: 50%;
+        right: 20px;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 10;
+      }
+
+      .sidebar button {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 10px 15px;
+        border-radius: 25px;
+        color: #fff;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .sidebar button:hover {
+        background: rgba(255, 255, 255, 0.3);
+        transform: scale(1.05);
+      }
+
+      /* --- ハンバーガー --- */
+      .hamburger {
+        display: none;
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 15;
+        flex-direction: column;
+        gap: 5px;
+        cursor: pointer;
+      }
+
+      .hamburger div {
+        width: 30px;
+        height: 3px;
+        background: #fff;
+        border-radius: 2px;
+      }
+
+      /* --- バナー・画像 --- */
+      .banner img,
+      .image-section img {
+        width: 100%;
+        border-radius: 10px;
+        margin: 20px 0;
+      }
+
+      /* --- タブメニュー --- */
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+      }
+
+      .tabs button {
+        flex: 1;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: #fff;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.3s;
+      }
+
+      .tabs button.active {
+        background: #ff6f61;
+        border-color: #ff4433;
+      }
+
+      /* --- タブコンテンツ --- */
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      /* --- 年表 --- */
+      .timeline {
+        position: relative;
+        padding-left: 30px;
+        border-left: 3px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .timeline-item {
+        position: relative;
+        margin: 20px 0;
+        padding-left: 20px;
+      }
+
+      .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: -11px;
+        top: 10px;
+        width: 15px;
+        height: 15px;
+        background: #ff6f61;
+        border-radius: 50%;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+      }
+
+
+      /* 年表矢印 */
+      .timeline-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: #fff;
+        font-size: 28px;
+        padding: 10px;
+        cursor: pointer;
+        border-radius: 50%;
+        z-index: 5;
+        transition: 0.3s;
+      }
+
+      .timeline-arrow:hover {
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .timeline-arrow.left {
+        left: -10px;
+      }
+
+      .timeline-arrow.right {
+        right: -10px;
+      }
+
+      /* --- ギャラリー --- */
+.gallery {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  margin: 20px 0;
+  max-width: 100%;
+}
+
+.slides {
+  display: flex;
+  transition: transform 0.5s ease-in-out;
+}
+
+.slides img,
+.slides video {
+  max-width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.gallery-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: #fff;
+  font-size: 28px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 50%;
+  z-index: 10;
+  transition: 0.3s;
+}
+
+.gallery-arrow.left {
+  left: 10px; /* 親ギャラリーの端から10px */
+}
+
+.gallery-arrow.right {
+  right: 10px;
+}
+
+.gallery-arrow:hover {
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
+}
+
+      .gallery h3 {
+        text-align: center;
+        padding: 1rem 2rem;
+        border-top: 6px double #000;
+        border-bottom: 6px double #000;
+      }
+
+      /* --- 公式リンク --- */
+      .official {
+        margin-top: 20px;
+        text-align: center;
+      }
+
+      .official a {
+        display: inline-block;
+        padding: 12px 25px;
+        background: #ff6f61;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 25px;
+        font-weight: bold;
+        transition: all 0.3s;
+      }
+
+      .official a:hover {
+        background: #ff4433;
+        transform: scale(1.05);
+      }
+
+      /* --- レスポンシブ --- */
+      @media (max-width: 768px) {
+        .sidebar {
+          display: none;
+        }
+
+        .hamburger {
+          display: flex;
+        }
+
+        .timeline {
+          flex-direction: column;
+          overflow-x: hidden;
+        }
+
+        .timeline-item {
+          min-width: auto;
+          width: 100%;
+        }
+      }
+
+      /* --- イントロオーバーレイ --- */
+      .intro {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: #111;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        overflow: hidden;
+      }
+
+      .intro svg {
+        width: 700px;
+        max-width: 90%;
+        height: auto;
+        display: block;
+      }
+
+      .intro path {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 2;
+        stroke-dasharray: 1000;
+        stroke-dashoffset: 1000;
+        animation: draw 3s forwards;
+      }
+
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- イントロ -->
+    <div class="intro" id="intro">
+      <svg id="_レイヤー_1" data-name="レイヤー 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 769.02 134.92">
+        <path
+          d="M53.17,75.49c7.15-6.91,14.25-14.21,20.9-21.86,6.65-7.65,13.06-15.67,19.02-24.03l-.52-4.14c-6.27-3.62-12.9-5.39-19.92-5.51-7.23-.09-14.38.4-21.87,1.34-8.28,2.64-15.9,5.8-22.78,10.07-6.88,4.27-13.26,9.28-19.13,15.22l-4.19,4.93-2.96.37-1.73-2.59,2.49-2.52c6.65-7.64,14.32-13.62,22.53-18.45,8.26-4.44,16.76-8.52,25.93-12.07,8.33-.65,16.54-.67,24.41-.26,7.87.42,15.36,2.68,22.47,6.6l1.06,2.07c-1.03,7.74-4.38,14.58-10.44,20.54-5.3,5.67-10.62,11.15-15.67,17.19-5.47,5.9-10.99,11.4-16.95,16.55l-2.64-3.47ZM45.61,96.67c.49-13.69-.19-27.02-1.89-40.63l-2.81-9.66,3.45-1.23c2.54,1.08,3.8,3.13,3.55,5.96,1.78,14.2,2.5,27.93,2.59,41.35-.29,13.66-3.09,26.43-8.12,39.08l-4.58,3.38c4.7-12.01,7.51-24.79,7.82-38.25Z" />
+        <path
+          d="M158.02,93.56c-.58-10.14-.78-20.62-.44-31.23l.65-1.73-.74-7.67-1.76-.12c-6.13,4.21-12.1,8.78-17.75,13.91-5.65,5.12-11.47,10.06-16.75,14.86l-.12,1.77.54,2.69c-2.85,2.83-5.93,3.87-9.64,3.63l-.51-3.05c11.24-11.85,23.13-22.95,36.01-32.75,12.71-9.98,25.56-19.43,38.9-28.13l1.77.12.38,2.33c-6.71,7.72-14.92,13.92-24.46,18.79-1.53,7.17-2.38,14.74-2.55,22.7.32,8.71.63,17.42,1.31,25.97.68,8.55,1,17.26.95,26.12l-2.06,1.64c-2.05-9.35-3.17-19.36-3.72-29.85Z" />
+        <path
+          d="M216.73,109.01c5.34-7.72,11.27-15.45,17.61-23,6.34-7.35,12.9-14.31,19.67-20.67l5.56-.17,3.63,1.48.06,1.99c-8.64,3.64-16.44,9.04-23.37,16.81-6.73,7.75-12.64,16.28-17.56,24.58l3.6.69,2.76-.88c-2.69,3.06-5.63,4.74-8.99,5.44l-2.97-6.28ZM284.12,101.24l-.89-3.36.7-3c-1.19-6.53-1.99-13.27-2.78-20-.8-6.94-1.6-13.68-2.79-20.2l.59-6.98-2.67-16.23-7.77-.56c-8.33.84-16.24,2.27-23.75,4.09-7.49,2.21-14.14,5.99-20.15,11.34l-.7-3.36c2.65-4.46,6.14-7.54,10.28-8.86,6.47-3.18,13.37-5.17,20.89-6.39,7.52-1.22,14.86-1.83,22.39-2.66l1.89-10,2.16-.66,4.84,2.04.85,1.76-2.79,6.65c10.79,1.87,21.98,3.52,33.15,4.58l.86,2.16-3.3,2.88c-9.6-1.9-19.18-3.01-29.13-3.31-2.28,3.65-3.55,7.86-3.62,12.04l5.72,58.5-3.91,2.31-.08-2.78ZM303.42,68.05l-.08-2.58,4.12-1.71,5.71,4.8,1.63,1.34c3.76,6.05,8.7,11.47,14.4,15.88l.09,2.98-2.15,1.45-23.73-22.16ZM317.9,13.32l4.95-.94,1.3,3.54-1.02,5.6,3.04,8.46,2.27,2.72-3.71,2.3c-4.17-6.44-6.57-13.72-6.81-21.67ZM345.92,32.77c-5-7.81-7.45-16.68-7.75-26.42l2.54-1.47c2.27,9.28,5.12,18.34,8.56,27.19l.9,3.55-4.26-2.85Z" />
+        <path
+          d="M415.09,114.24c7.02-12.37,14.46-25.12,21.91-38.07,7.44-12.95,12.92-26.2,16.43-40.14-4.95-4.24-10.83-5.94-17.84-5.31-6.21.67-11.85,1.97-17.14,4.08l-3.34-4.55-2.19-.11c-9.72-.51-18.61,1.81-26.82,6.56l-2.55,6.83-4.37-.23c1.04,6.82,3.53,12.33,6.89,16.68l2.7,1.74-.11,2.19-2.86,1.24-6.65-6.12c-3.77-7.76-6.31-16.25-7.23-25.26,1.08-1.73,2.91-2.43,5.26-1.71l6.13.92c8.29-6.33,17.97-8.61,28.64-7.06l.15-2.78c-5.02-6.83-8.61-14.19-11.59-21.91l3.65-1.2,15.57,25.7c6.35.33,13.1.69,19.85,1.04,6.75.35,13.03,2.08,18.44,5.15l.98,7.82c-5.12,14.07-11.19,27.48-18.63,40.23-7.45,12.95-15.47,25.47-23.49,37.98l-1.8-3.67Z" />
+        <path
+          d="M480.77,104.39c3.64-4.88,8.3-8.6,13.77-11.75,5.28-3.14,11-4.7,16.94-5.48,1.14-8.39,2.07-17.17,2.61-25.93.34-8.76.67-17.52,1-26.48l-2.12-17.84,3.51-2.29c2,7.1,3.04,15.02,2.89,23.58,10.52-.51,21.06-.63,31.21-.53l2.17-.46c6.58.6,13.56,1.19,20.35,1.98,6.78.79,13.4,2.58,19.45,5.19l.87,2.76-1.96.85c-5.45-2.82-11.07-4.24-17.44-4.85-6.58-.4-12.96-1.01-18.95-1.82l-2.16.66-13.53-.2c-7.14.61-13.63,2.99-19.68,6.75-.8,6.59-1.4,13.17-1.61,19.54-.21,6.37-.6,12.94-1.4,19.73,10.04,3.28,20.28,6.35,31.09,8.82,10.82,2.66,21.26,5.73,31.89,8.99l.66,2.17-4.11,2.31c-9.67-4.09-19.31-7.18-29.32-9.47-10.01-2.29-20.22-4.37-30.8-5.85l-4.91,8.7c-8.62,4.43-18.06,7.7-27.96,9.38l-2.44-8.48ZM509.68,93.58l-5.78-.62-13.28,8.15-.48,3.79,3.58.29,13.39-4.57,2.58-7.04Z" />
+        <path
+          d="M628.24,65.31c-1.21-7.12-1.63-14.47-1.45-22.03l3.8-19.4,2.72-2.07.65-4.99,3.58-.11c1.45,1.75,2.11,4.11,1.6,6.91l-3.38,6.66c-3.13,8.25-4.45,17.43-4.16,27.17.82,7.53,2.62,14.64,6.2,21.3l2.29,3.31-4.11,2.31c-3.94-5.45-6.51-11.74-7.73-19.06ZM659.02,118.7c5.43-13.69,9.26-28.3,11.87-43.6,2.62-15.3,3.43-31.03,3.03-47.44l-3.35-23.67,6.27-3.91.69,3.65-1.23,6.91,3.08,36.92c-1.05,14.02-3.31,27.59-6.38,40.7-3.27,12.87-6.73,25.99-10.79,39.15-2.44-2.36-3.51-5.27-3.19-8.72Z" />
+        <path
+          d="M729.12,117.92c-4.12-5.05-5.7-11.16-4.92-18.35l4.12-8.67c6.38-6.16,14.26-8.78,23.84-7.67,4.77-.14,8.81,1.93,12.11,6,4.15,5.65,5.53,12.17,4.37,19.76-.86,4.4-3.34,8.06-6.82,11.54-4.29,2.91-8.6,5.23-13.52,6.76-7.93.83-14.39-2.35-19.17-9.37ZM761.58,112.77c2.27-3.84,3.15-7.85,3.02-12.22l-5.88-10.56c-4.83-2.04-10.43-2.87-16.37-2.1l-10.55,6.48c-3.07,3.87-4.11,8.88-2.95,14.41l8.06,10.3,6.42,2c7.58.77,13.46-1.99,18.25-8.3Z" />
+
+      </svg>
+    </div>
+
+    <!-- ハンバーガー -->
+    <div class="hamburger" id="hamburger">
+      <div></div>
+      <div></div>
+      <div></div>
+    </div>
+
+    <div class="container">
+
+      <div class="banner" id="banner"><img src="G:\handsign20th\handsign20thbannar.png" alt="バナー"></div>
+      <div class="image-section"><img src="G:\handsign20th\logohandsign.png" alt="画像"></div>
+
+      <!-- サイドバー -->
+      <div class="sidebar">
+        <a href="#banner"><button>TOP</button></a>
+        <a href="#timeline-tab"><button>年表</button></a>
+        <a href="#gallery-tab"><button>ギャラリー</button></a>
+      </div>
+
+
+      <!-- 年表タブ -->
+      <div id="timeline-tab" class="tab-content active" style="position:relative;">
+        <button class="timeline-arrow left">&#10094;</button>
+        <button class="timeline-arrow right">&#10095;</button>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h3>2005年</h3>
+            <p> HANDSIGN結成</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2009年</h3>
+            <p>ニューヨークにてアポロシアターコンテスト「アマチュアナイト」で初優勝</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2010年</h3>
+            <p>ニューヨークにてアポロシアターコンテスト「アマチュアナイト」公認パフォーマーとなる</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2012年</h3>
+            <p>カンボジアにて手話ダンスによる海外支援、学校設立の活動に参加</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2013年</h3>
+            <p>ろう者のオリンピック「デフリンピック」日本選手団応援ソングを制作</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2014年</h3>
+            <p>地元神奈川県内中学高校100校公演projectスタート</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2015年</h3>
+            <p>鳥取県にて全国高校生手話パフォーマンス甲子園にゲスト出演（※佳子内親殿下がご臨席）その後毎年TATSUが日本海テレビにて放送されるイベントリポーターを努めている</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2016年</h3>
+            <p>フィリピンにて手話ダンスによる海外支援活動を行う</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2017年</h3>
+            <p>実話を基にした楽曲「僕が君の耳になる」をリリース<br>
+              日本初の全日本ろうあ連盟公認第23回夏季デフリンピック応援テーマソング「HERO」を制作<br>
+              東京ガールズコレクション2017AW出演</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2018年</h3>
+            <p>ユニバーサルミュージックからメジャーデビュー。ニューシングル「HANDSIGN」を発売</p>
+            <iframe data-testid="embed-iframe" style="border-radius:12px"
+              src="https://open.spotify.com/embed/album/6Rh3jWhPHIYTPqXP8zsiyL?utm_source=generator" width="100%"
+              height="352" frameBorder="0" allowfullscreen=""
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"></iframe>
+          </div>
+          <div class="timeline-item">
+            <h3>2020年</h3>
+            <p>青年版国民栄誉賞渡渉される「JCI JAPAN TOYP」でグランプリ＆内閣総理大臣激励賞＆日本放送会会長賞を受賞</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2022年</h3>
+            <p>日本初となるメジャーアーティストが出演するすべてのエンタメに手話をつけて届ける「手話フェス」を主催する</p>
+          </div>
+          <div class="timeline-item">
+            <h3>2023年</h3>
+            <p>「手話フェス」を神奈川・鳥取にて開催</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ギャラリー -->
+      <div id="gallery-tab" style="margin-bottom:40px;">
+        <div class="gallery">
+          <h3>２０周年お祝いギャラリー</h3>
+          <button class="gallery-arrow left">&#10094;</button>
+          <div class="slides">
+            <img src="G:\handsign20th\大阪メトロ応援ポスター.png" alt="大阪メトロ応援ポスター">
+            <img src="G:\handsign20th\長町ビジョン.png" alt="長町ビジョン">
+            <video src="G:\handsign20th\Ｊ･ＡＤビジョン 長町駅.mp4" alt="横浜ランドマークタワーサイネージ" muted playsinline controls></video>
+            <img src="G:\handsign20th\渋谷デザイン.png" alt="渋谷デザイン">
+            <img src="G:\handsign20th\映画館応援広告B1ポスター.png" alt="映画館応援広告B1ポスター">
+            <img src="G:\handsign20th\東急渋谷応援ポスター.png" alt="東急渋谷応援ポスター">
+          </div>
+          <button class="gallery-arrow right">&#10095;</button>
+        </div>
+      </div>
+
+      <!-- 公式リンク -->
+      <div class="official">
+        <a href="#">公式サイトへ</a>
+      </div>
+    </div>
+
+    <script>
+      // --- イントロ表示3秒 ---
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const intro = document.getElementById('intro');
+          if (intro) intro.remove();
+        }, 3000);
+      });
+
+      // --- タブ切替 ---
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabContents = document.querySelectorAll('.tab-content');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.dataset.tab;
+          tabContents.forEach(tc => tc.classList.remove('active'));
+          document.getElementById(target).classList.add('active');
+        });
+      });
+
+      // --- ギャラリースライド ---
+      const gallerySlides = document.querySelector('.slides');
+      const galleryImages = gallerySlides.querySelectorAll('img');
+      let galleryIndex = 0;
+
+      function updateGalleryTransform() {
+        const slideWidth = galleryImages[0].clientWidth;  // 画像の幅に合わせる
+        gallerySlides.style.transform = `translateX(-${galleryIndex * slideWidth}px)`;
+      }
+
+      window.addEventListener('resize', updateGalleryTransform); // リサイズ時に再計算
+
+      document.querySelector('.gallery-arrow.right').addEventListener('click', () => {
+        galleryIndex = (galleryIndex + 1) % galleryImages.length;
+        updateGalleryTransform();
+      });
+      document.querySelector('.gallery-arrow.left').addEventListener('click', () => {
+        galleryIndex = (galleryIndex - 1 + galleryImages.length) % galleryImages.length;
+        updateGalleryTransform();
+      });
+
+      // 初期表示
+      updateGalleryTransform();
+
+
+      // --- 年表矢印スクロール ---
+      const timeline = document.querySelector('.timeline');
+      const leftTimeline = document.querySelector('.timeline-arrow.left');
+      const rightTimeline = document.querySelector('.timeline-arrow.right');
+      rightTimeline.addEventListener('click', () => {
+        timeline.scrollBy({ left: 250, behavior: 'smooth' });
+      });
+      leftTimeline.addEventListener('click', () => {
+        timeline.scrollBy({ left: -250, behavior: 'smooth' });
+      });
+
+      // --- ハンバーガーメニュー ---
+      const hamburger = document.getElementById('hamburger');
+      hamburger.addEventListener('click', () => {
+        alert("ハンバーガークリック！");
+      });
+    </script>
+  </body>
+
+</html>
